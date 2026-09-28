@@ -131,7 +131,7 @@ scipy : [[ 2.  2. -2.]  [ 5.  2. -5.]  [ 8.  2. -8.]]   <span class="cm"># ident
         <div class="subsection">
           <h3>Threshold comparison</h3>
           <div class="note"><strong>Threshold = 10 vs 25:</strong> at 10 the background keeps a lot of speckle noise (look at the sky and grass); at 25 the noise is mostly gone while the real edges — the figure, tripod, camera, buildings — stay crisp. <strong>25 is the better trade-off</strong>, so it is the operating point for the comparisons below.</div>
-          <div class="figure-grid">
+          <div class="figure-grid two">
             <article class="figure">
               <a href="code/results_part1/part1_2_finitediff_t10.png" target="_blank" rel="noopener noreferrer">
                 <div class="badge">threshold 10</div>
@@ -173,7 +173,7 @@ scipy : [[ 2.  2. -2.]  [ 5.  2. -5.]  [ 8.  2. -8.]]   <span class="cm"># ident
         <div class="subsection">
           <h3>Smooth-then-differentiate vs. single DoG convolution</h3>
           <p>Blurring first and then applying Dx/Dy already cleans up the speckle dramatically compared to Part 1.2. Folding both steps into one DoG convolution produces the same edge maps — verified visually below.</p>
-          <div class="figure-grid">
+          <div class="figure-grid two">
             <article class="figure">
               <a href="code/results_part1/part1_3_gaussian_t10.png" target="_blank" rel="noopener noreferrer">
                 <div class="badge">smooth → diff · t=10</div>
