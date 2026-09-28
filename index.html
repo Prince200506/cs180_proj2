@@ -18,6 +18,8 @@
           <li><a href="#part1-1">Part 1.1</a></li>
           <li><a href="#part1-2">Part 1.2</a></li>
           <li><a href="#part1-3">Part 1.3</a></li>
+          <li><a href="#part2-1">Part 2.1</a></li>
+          <li><a href="#part2-2">Part 2.2</a></li>
         </ul>
       </nav>
     </header>
@@ -27,7 +29,7 @@
         <div class="hero-copy">
           <p class="eyebrow">UC Berkeley · CS180/280A: Intro to Computer Vision and Computational Photography</p>
           <h1>Fun with Filters and Frequencies!</h1>
-          <p class="subtitle">Part 1 builds intuition for 2D convolution and filtering: implementing convolution from scratch with NumPy only, detecting edges with finite difference operators, and taming the noise with Derivative of Gaussian filters.</p>
+          <p class="subtitle">Part 1 builds intuition for 2D convolution and filtering: implementing convolution from scratch with NumPy only, detecting edges with finite difference operators, and taming the noise with Derivative of Gaussian filters. Part 2 puts filtering to work: sharpening images with unsharp masking and creating hybrid images that change meaning with viewing distance.</p>
           <div class="hero-meta">
             <span>NumPy-only convolution</span>
             <span>Finite difference operators</span>
@@ -53,6 +55,18 @@
           <span class="label">Key result</span>
           <h3>DoG beats raw differences</h3>
           <p>The custom convolution matches SciPy to 7.6e-05. Smoothing with a 5×5 Gaussian (σ=1) before differentiating — or equivalently a single DoG convolution — gives visibly cleaner edges than raw finite differences.</p>
+        </article>
+
+        <article class="info-card">
+          <span class="label">Part 2.1</span>
+          <h3>Sharpening with unsharp masking</h3>
+          <p>A Gaussian blur keeps only low frequencies; subtracting it from the original isolates the high frequencies. Adding them back amplified (α=2) sharpens the image — folded into a single unsharp-mask convolution.</p>
+        </article>
+
+        <article class="info-card">
+          <span class="label">Part 2.2</span>
+          <h3>Hybrid images</h3>
+          <p>Following Oliva et al. (SIGGRAPH 2006): the low frequencies of one image plus the high frequencies of another. Up close you see one image, from far away the other. Three pairs were built: Derek+Nutmeg, cat+tiger, tiger+xiaomi.</p>
         </article>
       </section>
 
@@ -206,11 +220,218 @@ scipy : [[ 2.  2. -2.]  [ 5.  2. -5.]  [ 8.  2. -8.]]   <span class="cm"># ident
           <div class="note"><strong>Takeaway:</strong> convolution is associative, so "blur then differentiate" is exactly "differentiate with a blurred differentiator". The DoG route does the same work in one pass and the edges come out cleaner and more continuous than raw finite differences at the same threshold — smoothing first stops noise from being amplified by differentiation.</div>
         </div>
       </section>
+      <section id="part2-1" class="section-card">
+        <div class="section-header">
+          <span class="section-tag">Part 2.1</span>
+          <h2>Image "Sharpening"</h2>
+        </div>
+        <p class="part-intro">A Gaussian filter is a low-pass filter: it keeps the low frequencies and removes the high ones. So <code>original − blurred</code> isolates the <strong>high frequencies</strong> (edges and fine detail). Adding them back amplified gives unsharp masking: <code>sharpened = blurred + α · (original − blurred)</code>. The whole thing folds into one convolution with the <strong>unsharp mask filter</strong> <code>(1+α)·δ − α·G</code>, where δ is a discrete impulse. Here α = 2.</p>
+
+        <div class="subsection">
+          <h3>Implementation</h3>
+          <div class="codeblock"><pre><span class="cm"># alpha = 2, 5x5 Gaussian from cv2.getGaussianKernel(ksize=5, sigma=1)</span>
+one = np.zeros((<span class="nm">5</span>, <span class="nm">5</span>), dtype=np.float32); one[<span class="nm">2</span>, <span class="nm">2</span>] = <span class="nm">1.0</span>   <span class="cm"># discrete impulse</span>
+unsharp_filter = (<span class="nm">1</span> + alpha) * one - alpha * blur_filter
+
+blurred = <span class="fn">convolve2d_custom</span>(image, blur_filter)
+high_freq = image - blurred
+sharpened = blurred + alpha * high_freq
+<span class="cm"># == convolve2d_custom(image, unsharp_filter)  in a single pass</span></pre></div>
+        </div>
+
+        <div class="subsection">
+          <h3>Taj Mahal</h3>
+          <div class="figure-grid two">
+            <article class="figure">
+              <a href="code/results_part2/part2_1_sharpen_taj.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">taj · α=2</div>
+                <img src="code/results_part2/part2_1_sharpen_taj.png" alt="Taj Mahal sharpening pipeline" loading="lazy" />
+                <div class="caption"><p class="name">part2_1_sharpen_taj.png</p><p>Original, blurred (5×5 Gaussian), high-frequency detail, and sharpened Taj Mahal. The high-frequency image holds the dome edges and fine carvings; adding them back ×2 makes the details crisper without changing the overall tones.</p></div>
+              </a>
+            </article>
+            <article class="figure">
+              <a href="code/results_part2/part2_1_unsharpmask_taj.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">single conv</div>
+                <img src="code/results_part2/part2_1_unsharpmask_taj.png" alt="Original vs single unsharp mask convolution" loading="lazy" />
+                <div class="caption"><p class="name">part2_1_unsharpmask_taj.png</p><p>Original vs. the single unsharp-mask convolution <code>(1+α)·δ − α·G</code>. One pass produces the same sharpened result as the two-step pipeline.</p></div>
+              </a>
+            </article>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>My own photo</h3>
+          <div class="figure-grid">
+            <article class="figure">
+              <a href="code/results_part2/part2_1_sharpen_cat.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">cat · α=2</div>
+                <img src="code/results_part2/part2_1_sharpen_cat.png" alt="Cat sharpening pipeline" loading="lazy" />
+                <div class="caption"><p class="name">part2_1_sharpen_cat.png</p><p>Same pipeline on my cat photo. The fur strands and whiskers — the high frequencies — come back sharper, while smooth regions like the background stay untouched.</p></div>
+              </a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="part2-2" class="section-card">
+        <div class="section-header">
+          <span class="section-tag">Part 2.2</span>
+          <h2>Hybrid Images</h2>
+        </div>
+        <p class="part-intro">Following Oliva, Torralba &amp; Schyns (SIGGRAPH 2006): high frequencies dominate what we see up close, but from a distance only the low frequencies survive. Blending the <strong>high-passed</strong> version of one image with the <strong>low-passed</strong> version of another gives a hybrid that reads as one image up close and the other from far away. The two inputs are aligned first with <code>align_images</code> from the provided starter code (<code>code/hybrid_image_starter.py</code>), since alignment strongly affects the perceptual grouping.</p>
+
+        <div class="subsection">
+          <h3>How it works</h3>
+          <div class="codeblock"><pre><span class="cm"># Gaussian low-pass (ksize from 6*sigma+1), per channel</span>
+low_pass_img1  = <span class="fn">convolve2d</span>(img1_aligned, gaussian_low)
+high_pass_img2 = img2_aligned - <span class="fn">convolve2d</span>(img2_aligned, gaussian_high)
+hybrid = alpha_low * low_pass_img1 + alpha_high * high_pass_img2</pre></div>
+          <div class="note"><strong>Cutoff choice:</strong> a larger σ widens the Gaussian, pushing the cutoff lower — more of image 1 is treated as "low frequency" and more of image 2 as "high frequency". The α weights trade the two readings against each other; boosting <code>alpha_high</code> makes the close-up reading stronger. (Test 3 below used σ₁=σ₂=5, α_low=0.8, α_high=1.5.)</div>
+        </div>
+
+        <div class="subsection">
+          <h3>Test 1: Derek + Nutmeg — the full process</h3>
+          <p>The sample pair from the paper. Image 1 (Derek) supplies the low frequencies, image 2 (Nutmeg the cat) the high frequencies.</p>
+          <div class="figure-grid two">
+            <article class="figure">
+              <a href="code/results_part2/test1_orig_DerekPicture.jpg" target="_blank" rel="noopener noreferrer">
+                <div class="badge">original 1</div>
+                <img src="code/results_part2/test1_orig_DerekPicture.jpg" alt="Original Derek picture" loading="lazy" />
+                <div class="caption"><p class="name">test1_orig_DerekPicture.jpg</p><p>Input image 1 (Derek) — will contribute the low frequencies.</p></div>
+              </a>
+            </article>
+            <article class="figure">
+              <a href="code/results_part2/test1_orig_nutmeg.jpg" target="_blank" rel="noopener noreferrer">
+                <div class="badge">original 2</div>
+                <img src="code/results_part2/test1_orig_nutmeg.jpg" alt="Original Nutmeg the cat" loading="lazy" />
+                <div class="caption"><p class="name">test1_orig_nutmeg.jpg</p><p>Input image 2 (Nutmeg) — will contribute the high frequencies.</p></div>
+              </a>
+            </article>
+            <article class="figure">
+              <a href="code/results_part2/test1_aligned_low.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">aligned 1</div>
+                <img src="code/results_part2/test1_aligned_low.png" alt="Aligned Derek image" loading="lazy" />
+                <div class="caption"><p class="name">test1_aligned_low.png</p><p>Image 1 after alignment with the starter code's <code>align_images</code> — rotation/scale corrected so the two faces register.</p></div>
+              </a>
+            </article>
+            <article class="figure">
+              <a href="code/results_part2/test1_aligned_high.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">aligned 2</div>
+                <img src="code/results_part2/test1_aligned_high.png" alt="Aligned Nutmeg image" loading="lazy" />
+                <div class="caption"><p class="name">test1_aligned_high.png</p><p>Image 2 after alignment. Without this step the facial features would not overlap and the hybrid would look like a double exposure.</p></div>
+              </a>
+            </article>
+            <article class="figure">
+              <a href="code/results_part2/test1_blurred.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">low-pass 1</div>
+                <img src="code/results_part2/test1_blurred.png" alt="Gaussian blurred Derek" loading="lazy" />
+                <div class="caption"><p class="name">test1_blurred.png</p><p>Low-passed image 1: only smooth shading and coarse shapes remain — this is what you will see from far away.</p></div>
+              </a>
+            </article>
+            <article class="figure">
+              <a href="code/results_part2/test1_high_pass.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">high-pass 2</div>
+                <img src="code/results_part2/test1_high_pass.png" alt="High-passed Nutmeg" loading="lazy" />
+                <div class="caption"><p class="name">test1_high_pass.png</p><p>High-passed image 2 (shown shifted by +0.5 for display): whiskers, fur edges and fine detail — this dominates when viewed up close.</p></div>
+              </a>
+            </article>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>Frequency analysis</h3>
+          <div class="figure-grid two">
+            <article class="figure">
+              <a href="code/results_part2/part2_2_fft_test1.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">FFT spectra</div>
+                <img src="code/results_part2/part2_2_fft_test1.png" alt="Log-magnitude FFT spectra test 1" loading="lazy" />
+                <div class="caption"><p class="name">part2_2_fft_test1.png</p><p>Log-magnitude spectra <code>log|FFT|</code> (DC at center). The blurred image's energy is concentrated at the center (low frequencies); the high-passed image's energy spreads outward — exactly the two bands the hybrid combines.</p></div>
+              </a>
+            </article>
+            <article class="figure">
+              <a href="code/results_part2/part2_2_merged_test1.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">hybrid + FFT</div>
+                <img src="code/results_part2/part2_2_merged_test1.png" alt="Hybrid image Derek plus Nutmeg and its FFT" loading="lazy" />
+                <div class="caption"><p class="name">part2_2_merged_test1.png</p><p>The final hybrid and its spectrum. Up close you see Nutmeg's fur and whiskers; step back and Derek's face takes over.</p></div>
+              </a>
+            </article>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>Test 2: my cat + tiger</h3>
+          <div class="figure-grid two">
+            <article class="figure">
+              <a href="code/results_part2/test2_orig_mycat.jpg" target="_blank" rel="noopener noreferrer">
+                <div class="badge">original 1</div>
+                <img src="code/results_part2/test2_orig_mycat.jpg" alt="Original cat photo" loading="lazy" />
+                <div class="caption"><p class="name">test2_orig_mycat.jpg</p><p>Input image 1 (my cat) — low frequencies.</p></div>
+              </a>
+            </article>
+            <article class="figure">
+              <a href="code/results_part2/test2_orig_tiger.jpg" target="_blank" rel="noopener noreferrer">
+                <div class="badge">original 2</div>
+                <img src="code/results_part2/test2_orig_tiger.jpg" alt="Original tiger photo" loading="lazy" />
+                <div class="caption"><p class="name">test2_orig_tiger.jpg</p><p>Input image 2 (tiger) — high frequencies.</p></div>
+              </a>
+            </article>
+            <article class="figure">
+              <a href="code/results_part2/test2_merged.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">hybrid</div>
+                <img src="code/results_part2/test2_merged.png" alt="Hybrid cat plus tiger" loading="lazy" />
+                <div class="caption"><p class="name">test2_merged.png</p><p>The hybrid: tiger stripes and whiskers up close, my cat's face from a distance. Same-species faces register well after alignment.</p></div>
+              </a>
+            </article>
+            <article class="figure">
+              <a href="code/results_part2/part2_2_fft_test2.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">FFT spectra</div>
+                <img src="code/results_part2/part2_2_fft_test2.png" alt="Log-magnitude FFT spectra test 2" loading="lazy" />
+                <div class="caption"><p class="name">part2_2_fft_test2.png</p><p>Log-magnitude spectra for test 2, same layout as test 1: concentrated center for the low-pass, spread-out energy for the high-pass.</p></div>
+              </a>
+            </article>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>Test 3: tiger + xiaomi</h3>
+          <p>Built with σ₁=σ₂=5, α_low=0.8, α_high=1.5 — the high-frequency image gets a stronger weight so the close-up reading stays legible.</p>
+          <div class="figure-grid two">
+            <article class="figure">
+              <a href="code/results_part2/test3_orig_tiger.jpg" target="_blank" rel="noopener noreferrer">
+                <div class="badge">original 1</div>
+                <img src="code/results_part2/test3_orig_tiger.jpg" alt="Original tiger photo" loading="lazy" />
+                <div class="caption"><p class="name">test3_orig_tiger.jpg</p><p>Input image 1 (tiger) — low frequencies.</p></div>
+              </a>
+            </article>
+            <article class="figure">
+              <a href="code/results_part2/test3_orig_xiaomi.jpg" target="_blank" rel="noopener noreferrer">
+                <div class="badge">original 2</div>
+                <img src="code/results_part2/test3_orig_xiaomi.jpg" alt="Original xiaomi photo" loading="lazy" />
+                <div class="caption"><p class="name">test3_orig_xiaomi.jpg</p><p>Input image 2 (xiaomi) — high frequencies.</p></div>
+              </a>
+            </article>
+            <article class="figure">
+              <a href="code/results_part2/test3_merged.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">hybrid</div>
+                <img src="code/results_part2/test3_merged.png" alt="Hybrid tiger plus xiaomi" loading="lazy" />
+                <div class="caption"><p class="name">test3_merged.png</p><p>The hybrid with boosted high frequencies (α_high=1.5): xiaomi's details dominate up close, the tiger emerges from afar.</p></div>
+              </a>
+            </article>
+            <article class="figure">
+              <a href="code/results_part2/part2_2_fft_test3.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">FFT spectra</div>
+                <img src="code/results_part2/part2_2_fft_test3.png" alt="Log-magnitude FFT spectra test 3" loading="lazy" />
+                <div class="caption"><p class="name">part2_2_fft_test3.png</p><p>Log-magnitude spectra for test 3, confirming the same frequency split.</p></div>
+              </a>
+            </article>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer>
       <p>Hosted from the <strong>web</strong> branch on GitHub Pages.</p>
-      <p>CS180 Project 2 · Part 1: Fun with Filters</p>
+      <p>CS180 Project 2 · Parts 1 &amp; 2: Fun with Filters and Frequencies!</p>
       <p class="signature">ZIHAN WANG · ucb123090601@berkeley.edu</p>
     </footer>
   </div>
