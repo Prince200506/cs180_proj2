@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CS180 Project 2 · Part 1 Results</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="web/styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header>
+      <nav class="navbar" aria-label="Main navigation">
+        <div class="logo">CS 180 · Project 2</div>
+        <ul class="menu">
+          <li><a href="#part1-1">Part 1.1</a></li>
+          <li><a href="#part1-2">Part 1.2</a></li>
+          <li><a href="#part1-3">Part 1.3</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" id="overview">
+        <div class="hero-copy">
+          <p class="eyebrow">UC Berkeley · CS180/280A: Intro to Computer Vision and Computational Photography</p>
+          <h1>Fun with Filters and Frequencies!</h1>
+          <p class="subtitle">Part 1 builds intuition for 2D convolution and filtering: implementing convolution from scratch with NumPy only, detecting edges with finite difference operators, and taming the noise with Derivative of Gaussian filters.</p>
+          <div class="hero-meta">
+            <span>NumPy-only convolution</span>
+            <span>Finite difference operators</span>
+            <span>Derivative of Gaussian</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="info-grid" aria-label="Project highlights">
+        <article class="info-card">
+          <span class="label">Task</span>
+          <h3>Convolve, differentiate, smooth</h3>
+          <p>Implement 2D convolution from scratch, then apply the finite difference operators <strong>Dx</strong> / <strong>Dy</strong> and Gaussian derivative filters to the cameraman image to extract edges.</p>
+        </article>
+
+        <article class="info-card">
+          <span class="label">Approach</span>
+          <h3>NumPy only, verified against SciPy</h3>
+          <p>A 2-loop convolution with zero padding ("same" output) and a flipped kernel. Every result is cross-checked against <strong>scipy.signal.convolve2d</strong>, and runtime is compared on a 256×256 crop.</p>
+        </article>
+
+        <article class="info-card">
+          <span class="label">Key result</span>
+          <h3>DoG beats raw differences</h3>
+          <p>The custom convolution matches SciPy to 7.6e-05. Smoothing with a 5×5 Gaussian (σ=1) before differentiating — or equivalently a single DoG convolution — gives visibly cleaner edges than raw finite differences.</p>
+        </article>
+      </section>
+
+      <section id="part1-1" class="section-card">
+        <div class="section-header">
+          <span class="section-tag">Part 1.1</span>
+          <h2>Convolutions from Scratch!</h2>
+        </div>
+        <p class="part-intro">Implemented 2D convolution with four for loops first, then with two for loops (the inner multiply-add is a vectorized NumPy op). This section uses <strong>NumPy only</strong>. The image is zero-padded so the output keeps the input size ("same"), and the kernel is flipped along both axes for a true convolution rather than cross-correlation.</p>
+
+        <div class="subsection">
+          <h3>Implementation (2-loop version)</h3>
+          <div class="codeblock"><pre><span class="kw">def</span> <span class="fn">convolve2d_custom</span>(image, kernel):
+    <span class="cm"># "same" output: zero-pad by half the kernel size</span>
+    pad_h, pad_w = k_h // 2, k_w // 2
+    padded_image = np.pad(image, ((pad_h, pad_h), (pad_w, pad_w)),
+                          mode=<span class="st">'constant'</span>, constant_values=<span class="nm">0</span>)
+    <span class="cm"># flip the kernel along both axes -&gt; convolution, not correlation</span>
+    kernel_flipped = np.flip(kernel, axis=(<span class="nm">0</span>, <span class="nm">1</span>))
+    convolved_image = np.zeros_like(image)
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(img_h):
+        <span class="kw">for</span> j <span class="kw">in</span> <span class="fn">range</span>(img_w):
+            region = padded_image[i:i + k_h, j:j + k_w]
+            convolved_image[i, j] = np.sum(region * kernel_flipped)
+    <span class="kw">return</span> convolved_image</pre></div>
+          <div class="note"><strong>4 loops → 2 loops:</strong> the 4-loop version does the per-element multiply-add in pure Python and was prohibitively slow, so it stays commented in the notebook. Hoisting the inner two loops into one vectorized <code>np.sum(region * kernel)</code> keeps the code NumPy-only while making it runnable.</div>
+        </div>
+
+        <div class="subsection">
+          <h3>Correctness check vs SciPy</h3>
+          <p>Convolving a 3×3 test image with <code>Dx = [[1, 0, -1]]</code> and <code>Dy = [[1], [0], [-1]]</code> gives identical outputs:</p>
+          <div class="codeblock"><pre><span class="cm"># Dx response on [[1 2 3],[4 5 6],[7 8 9]]</span>
+custom: [[ 2.  2. -2.]  [ 5.  2. -5.]  [ 8.  2. -8.]]
+scipy : [[ 2.  2. -2.]  [ 5.  2. -5.]  [ 8.  2. -8.]]   <span class="cm"># identical</span></pre></div>
+        </div>
+
+        <div class="subsection">
+          <h3>Runtime &amp; boundary handling</h3>
+          <table class="spec">
+            <tr><th>Implementation</th><th>256×256 image, 9×9 box filter</th></tr>
+            <tr><td>Custom 2-loop (NumPy)</td><td class="num">0.320 s</td></tr>
+            <tr><td><code>scipy.signal.convolve2d</code></td><td class="num">0.0149 s</td></tr>
+          </table>
+          <p>The hand-written version is about <strong>21× slower</strong> than SciPy (Python loop overhead per pixel vs. optimized C), but the max absolute difference is only <strong>7.6e-05</strong> (float32 rounding), so it is numerically correct. Boundaries are handled with <strong>zero padding</strong>; the SciPy reference is called with <code>mode='same', boundary='fill', fillvalue=0</code> so both sides see exactly the same boundary condition.</p>
+        </div>
+
+        <div class="subsection">
+          <h3>Results on my own photo</h3>
+          <p>A 9×9 box filter blurs away fine detail (fur texture) while keeping the large shapes; <code>Dx</code> responds to vertical edges and <code>Dy</code> to horizontal edges, giving the familiar embossed look.</p>
+          <div class="figure-grid two">
+            <article class="figure">
+              <a href="code/results_part1/part1_1_boxfilter_mycat.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">9×9 box</div>
+                <img src="code/results_part1/part1_1_boxfilter_mycat.png" alt="Original vs 9x9 box filtered cat" loading="lazy" />
+                <div class="caption"><p class="name">part1_1_boxfilter_mycat.png</p><p>Original (left) vs. 9×9 box filter (right) on my cat photo.</p></div>
+              </a>
+            </article>
+            <article class="figure">
+              <a href="code/results_part1/part1_1_dxdy_mycat.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">Dx / Dy</div>
+                <img src="code/results_part1/part1_1_dxdy_mycat.png" alt="Dx and Dy filtered cat" loading="lazy" />
+                <div class="caption"><p class="name">part1_1_dxdy_mycat.png</p><p>Finite difference responses: Dx (left) picks up vertical edges, Dy (right) horizontal ones.</p></div>
+              </a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="part1-2" class="section-card">
+        <div class="section-header">
+          <span class="section-tag">Part 1.2</span>
+          <h2>Finite Difference Operator</h2>
+        </div>
+        <p class="part-intro">Convolved the cameraman image (grayscale, 542×540) with <code>Dx</code> and <code>Dy</code> to get the partial derivatives in x and y. The <code>|dx|</code> / <code>|dy|</code> responses are binarized with a threshold and combined into a gradient magnitude image. The threshold was chosen qualitatively: it should suppress noise while keeping the real edges.</p>
+
+        <div class="subsection">
+          <h3>Threshold comparison</h3>
+          <div class="note"><strong>Threshold = 10 vs 25:</strong> at 10 the background keeps a lot of speckle noise (look at the sky and grass); at 25 the noise is mostly gone while the real edges — the figure, tripod, camera, buildings — stay crisp. <strong>25 is the better trade-off</strong>, so it is the operating point for the comparisons below.</div>
+          <div class="figure-grid">
+            <article class="figure">
+              <a href="code/results_part1/part1_2_finitediff_t10.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">threshold 10</div>
+                <img src="code/results_part1/part1_2_finitediff_t10.png" alt="Finite difference edges threshold 10" loading="lazy" />
+                <div class="caption"><p class="name">part1_2_finitediff_t10.png</p><p>Original, gradient magnitude, binarized ∂x and ∂y at threshold 10 — noticeably noisy background.</p></div>
+              </a>
+            </article>
+            <article class="figure">
+              <a href="code/results_part1/part1_2_finitediff_t25.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">threshold 25</div>
+                <img src="code/results_part1/part1_2_finitediff_t25.png" alt="Finite difference edges threshold 25" loading="lazy" />
+                <div class="caption"><p class="name">part1_2_finitediff_t25.png</p><p>Same pipeline at threshold 25 — noise suppressed, real edges preserved.</p></div>
+              </a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="part1-3" class="section-card">
+        <div class="section-header">
+          <span class="section-tag">Part 1.3</span>
+          <h2>Derivative of Gaussian (DoG) Filter</h2>
+        </div>
+        <p class="part-intro">Raw finite differences are noisy, so the image is first smoothed with a Gaussian built from <code>cv2.getGaussianKernel(ksize=5, sigma=1)</code> (1D kernel outer-producted with its transpose into a 5×5 filter), then differentiated. Equivalently, the two steps fold into <strong>one</strong> convolution with a Derivative of Gaussian filter: <code>DoG_x = Gaussian ∗ Dx</code>, <code>DoG_y = Gaussian ∗ Dy</code>. Both routes were run and verified to give the same result.</p>
+
+        <div class="subsection">
+          <h3>DoG filters</h3>
+          <div class="figure-grid">
+            <article class="figure">
+              <a href="code/results_part1/part1_3_dog_filters.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">DoG filters</div>
+                <img src="code/results_part1/part1_3_dog_filters.png" alt="DoG x and DoG y filters" loading="lazy" />
+                <div class="caption"><p class="name">part1_3_dog_filters.png</p><p>DoG_x (left) and DoG_y (right): the 5×5 Gaussian convolved with Dx / Dy — smooth differentiators.</p></div>
+              </a>
+            </article>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>Smooth-then-differentiate vs. single DoG convolution</h3>
+          <p>Blurring first and then applying Dx/Dy already cleans up the speckle dramatically compared to Part 1.2. Folding both steps into one DoG convolution produces the same edge maps — verified visually below.</p>
+          <div class="figure-grid">
+            <article class="figure">
+              <a href="code/results_part1/part1_3_gaussian_t10.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">smooth → diff · t=10</div>
+                <img src="code/results_part1/part1_3_gaussian_t10.png" alt="Gaussian smoothed gradient threshold 10" loading="lazy" />
+                <div class="caption"><p class="name">part1_3_gaussian_t10.png</p><p>Gaussian smoothing, then Dx/Dy, threshold 10.</p></div>
+              </a>
+            </article>
+            <article class="figure">
+              <a href="code/results_part1/part1_3_gaussian_t25.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">smooth → diff · t=25</div>
+                <img src="code/results_part1/part1_3_gaussian_t25.png" alt="Gaussian smoothed gradient threshold 25" loading="lazy" />
+                <div class="caption"><p class="name">part1_3_gaussian_t25.png</p><p>Gaussian smoothing, then Dx/Dy, threshold 25.</p></div>
+              </a>
+            </article>
+            <article class="figure">
+              <a href="code/results_part1/part1_3_dog_t10.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">single DoG conv · t=10</div>
+                <img src="code/results_part1/part1_3_dog_t10.png" alt="DoG convolution threshold 10" loading="lazy" />
+                <div class="caption"><p class="name">part1_3_dog_t10.png</p><p>Single convolution with DoG filters, threshold 10 — matches smooth-then-differentiate.</p></div>
+              </a>
+            </article>
+            <article class="figure">
+              <a href="code/results_part1/part1_3_dog_t25.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">single DoG conv · t=25</div>
+                <img src="code/results_part1/part1_3_dog_t25.png" alt="DoG convolution threshold 25" loading="lazy" />
+                <div class="caption"><p class="name">part1_3_dog_t25.png</p><p>Single convolution with DoG filters, threshold 25 — the cleanest edge map of the three approaches.</p></div>
+              </a>
+            </article>
+          </div>
+          <div class="note"><strong>Takeaway:</strong> convolution is associative, so "blur then differentiate" is exactly "differentiate with a blurred differentiator". The DoG route does the same work in one pass and the edges come out cleaner and more continuous than raw finite differences at the same threshold — smoothing first stops noise from being amplified by differentiation.</div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Hosted from the <strong>web</strong> branch on GitHub Pages.</p>
+      <p>CS180 Project 2 · Part 1: Fun with Filters</p>
+      <p class="signature">ZIHAN WANG · ucb123090601@berkeley.edu</p>
+    </footer>
+  </div>
+</body>
+</html>
