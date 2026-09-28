@@ -107,14 +107,14 @@ scipy : [[ 2.  2. -2.]  [ 5.  2. -5.]  [ 8.  2. -8.]]   <span class="cm"># ident
               <a href="code/results_part1/part1_1_boxfilter_mycat.png" target="_blank" rel="noopener noreferrer">
                 <div class="badge">9×9 box</div>
                 <img src="code/results_part1/part1_1_boxfilter_mycat.png" alt="Original vs 9x9 box filtered cat" loading="lazy" />
-                <div class="caption"><p class="name">part1_1_boxfilter_mycat.png</p><p>Original (left) vs. 9×9 box filter (right) on my cat photo.</p></div>
+                <div class="caption"><p class="name">part1_1_boxfilter_mycat.png</p><p>Original (left) vs. 9×9 box filter (right) on my cat photo. The box filter averages each 9×9 neighborhood — a simple low-pass filter — so fine fur texture is blurred away while the large shapes survive.</p></div>
               </a>
             </article>
             <article class="figure">
               <a href="code/results_part1/part1_1_dxdy_mycat.png" target="_blank" rel="noopener noreferrer">
                 <div class="badge">Dx / Dy</div>
                 <img src="code/results_part1/part1_1_dxdy_mycat.png" alt="Dx and Dy filtered cat" loading="lazy" />
-                <div class="caption"><p class="name">part1_1_dxdy_mycat.png</p><p>Finite difference responses: Dx (left) picks up vertical edges, Dy (right) horizontal ones.</p></div>
+                <div class="caption"><p class="name">part1_1_dxdy_mycat.png</p><p>Finite difference responses with the custom convolution. Dx = [[1, 0, −1]] responds to intensity changes along x, so vertical edges light up; Dy = [[1],[0],[−1]] responds to changes along y, so horizontal edges light up.</p></div>
               </a>
             </article>
           </div>
@@ -136,14 +136,14 @@ scipy : [[ 2.  2. -2.]  [ 5.  2. -5.]  [ 8.  2. -8.]]   <span class="cm"># ident
               <a href="code/results_part1/part1_2_finitediff_t10.png" target="_blank" rel="noopener noreferrer">
                 <div class="badge">threshold 10</div>
                 <img src="code/results_part1/part1_2_finitediff_t10.png" alt="Finite difference edges threshold 10" loading="lazy" />
-                <div class="caption"><p class="name">part1_2_finitediff_t10.png</p><p>Original, gradient magnitude, binarized ∂x and ∂y at threshold 10 — noticeably noisy background.</p></div>
+                <div class="caption"><p class="name">part1_2_finitediff_t10.png</p><p>Partial derivatives ∂x / ∂y, the gradient magnitude √(dx² + dy²), and the binarized edge image at threshold 10. Keeping pixels with magnitude above 10 finds all real edges but also lets speckle noise through in the sky and grass — the classic "find all edges" vs. "remove all noise" tradeoff.</p></div>
               </a>
             </article>
             <article class="figure">
               <a href="code/results_part1/part1_2_finitediff_t25.png" target="_blank" rel="noopener noreferrer">
                 <div class="badge">threshold 25</div>
                 <img src="code/results_part1/part1_2_finitediff_t25.png" alt="Finite difference edges threshold 25" loading="lazy" />
-                <div class="caption"><p class="name">part1_2_finitediff_t25.png</p><p>Same pipeline at threshold 25 — noise suppressed, real edges preserved.</p></div>
+                <div class="caption"><p class="name">part1_2_finitediff_t25.png</p><p>Same pipeline at threshold 25. The background noise is mostly gone while the real edges — the figure, tripod, camera, buildings — stay crisp, so 25 is chosen as the operating point for the comparisons below.</p></div>
               </a>
             </article>
           </div>
@@ -164,7 +164,7 @@ scipy : [[ 2.  2. -2.]  [ 5.  2. -5.]  [ 8.  2. -8.]]   <span class="cm"># ident
               <a href="code/results_part1/part1_3_dog_filters.png" target="_blank" rel="noopener noreferrer">
                 <div class="badge">DoG filters</div>
                 <img src="code/results_part1/part1_3_dog_filters.png" alt="DoG x and DoG y filters" loading="lazy" />
-                <div class="caption"><p class="name">part1_3_dog_filters.png</p><p>DoG_x (left) and DoG_y (right): the 5×5 Gaussian convolved with Dx / Dy — smooth differentiators.</p></div>
+                <div class="caption"><p class="name">part1_3_dog_filters.png</p><p>DoG_x (left) and DoG_y (right): the 5×5 Gaussian — built with <code>cv2.getGaussianKernel(ksize=5, sigma=1)</code>, outer-producted with its transpose — convolved with Dx / Dy. Each filter smooths and differentiates in a single convolution.</p></div>
               </a>
             </article>
           </div>
@@ -178,28 +178,28 @@ scipy : [[ 2.  2. -2.]  [ 5.  2. -5.]  [ 8.  2. -8.]]   <span class="cm"># ident
               <a href="code/results_part1/part1_3_gaussian_t10.png" target="_blank" rel="noopener noreferrer">
                 <div class="badge">smooth → diff · t=10</div>
                 <img src="code/results_part1/part1_3_gaussian_t10.png" alt="Gaussian smoothed gradient threshold 10" loading="lazy" />
-                <div class="caption"><p class="name">part1_3_gaussian_t10.png</p><p>Gaussian smoothing, then Dx/Dy, threshold 10.</p></div>
+                <div class="caption"><p class="name">part1_3_gaussian_t10.png</p><p>Blur first with the 5×5 Gaussian, then apply Dx/Dy, binarized at threshold 10. Smoothing attenuates high-frequency noise before differentiation, so the speckle in the sky and grass is visibly reduced compared to Part 1.2.</p></div>
               </a>
             </article>
             <article class="figure">
               <a href="code/results_part1/part1_3_gaussian_t25.png" target="_blank" rel="noopener noreferrer">
                 <div class="badge">smooth → diff · t=25</div>
                 <img src="code/results_part1/part1_3_gaussian_t25.png" alt="Gaussian smoothed gradient threshold 25" loading="lazy" />
-                <div class="caption"><p class="name">part1_3_gaussian_t25.png</p><p>Gaussian smoothing, then Dx/Dy, threshold 25.</p></div>
+                <div class="caption"><p class="name">part1_3_gaussian_t25.png</p><p>Same two-step pipeline at threshold 25: clean, continuous edges with far less background noise than the raw finite differences of Part 1.2.</p></div>
               </a>
             </article>
             <article class="figure">
               <a href="code/results_part1/part1_3_dog_t10.png" target="_blank" rel="noopener noreferrer">
                 <div class="badge">single DoG conv · t=10</div>
                 <img src="code/results_part1/part1_3_dog_t10.png" alt="DoG convolution threshold 10" loading="lazy" />
-                <div class="caption"><p class="name">part1_3_dog_t10.png</p><p>Single convolution with DoG filters, threshold 10 — matches smooth-then-differentiate.</p></div>
+                <div class="caption"><p class="name">part1_3_dog_t10.png</p><p>Single convolution with the DoG filters, binarized at threshold 10. It matches the smooth-then-differentiate result — convolution is associative, so "blur then differentiate" is the same as "differentiate with a blurred differentiator".</p></div>
               </a>
             </article>
             <article class="figure">
               <a href="code/results_part1/part1_3_dog_t25.png" target="_blank" rel="noopener noreferrer">
                 <div class="badge">single DoG conv · t=25</div>
                 <img src="code/results_part1/part1_3_dog_t25.png" alt="DoG convolution threshold 25" loading="lazy" />
-                <div class="caption"><p class="name">part1_3_dog_t25.png</p><p>Single convolution with DoG filters, threshold 25 — the cleanest edge map of the three approaches.</p></div>
+                <div class="caption"><p class="name">part1_3_dog_t25.png</p><p>Single DoG convolution at threshold 25 — the cleanest edge map of the three approaches: the same edges as Part 1.2, but continuous and nearly noise-free thanks to Gaussian smoothing.</p></div>
               </a>
             </article>
           </div>
