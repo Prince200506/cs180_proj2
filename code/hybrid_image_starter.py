@@ -1,5 +1,5 @@
 import matplotlib.pyplot as plt
-from util import align_images
+from utils import align_images
 # from util import convolve2d_scipy, convolve2d_custom
 import cv2 as cv
 import numpy as np
