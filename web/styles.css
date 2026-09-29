@@ -371,6 +371,12 @@ p code {
   margin-right: 0;
 }
 
+/* slim: the pair sits in the central ~third of the view (test 2/3 originals) */
+.figure-grid.two.slim {
+  max-width: 360px;
+  gap: 18px;
+}
+
 /* side-by-side: image left, explanation right — for portraits and
    single images whose caption deserves room to breathe */
 .figure.side a {
