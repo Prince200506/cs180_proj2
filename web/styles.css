@@ -376,35 +376,30 @@ p code {
 }
 
 .figure .caption {
-  padding: 10px 14px 12px;
-}
-
-.figure .caption .name {
-  margin: 0 0 4px;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: var(--text);
+  padding: 14px 18px 16px;
 }
 
 .figure .caption p {
   margin: 0;
   font-size: 0.88rem;
   color: var(--muted);
+  line-height: 1.55;
 }
 
-.badge {
-  position: absolute;
-  z-index: 1;
-  top: 0.55rem;
-  left: 0.55rem;
-  padding: 0.22rem 0.48rem;
-  border-radius: 999px;
-  background: rgba(61, 126, 255, 0.92);
-  color: #fff;
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.68rem;
-  letter-spacing: 0.03em;
+/* Part 2 figures display at the Part 1.1 size (~480px): the two-column
+   grids already match; single figures are capped instead of full width */
+#part2-1 .figure,
+#part2-2 .figure,
+#part2-3 .figure,
+#part2-4 .figure {
+  max-width: 560px;
+}
+
+#part2-1 .figure.wide,
+#part2-2 .figure.wide,
+#part2-3 .figure.wide,
+#part2-4 .figure.wide {
+  max-width: 700px;
 }
 
 table.spec {
