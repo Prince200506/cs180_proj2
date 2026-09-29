@@ -286,12 +286,12 @@ sharpened = blurred + alpha * high_freq
 low_pass_img1  = <span class="fn">convolve2d</span>(img1_aligned, gaussian_low)
 high_pass_img2 = img2_aligned - <span class="fn">convolve2d</span>(img2_aligned, gaussian_high)
 hybrid = alpha_low * low_pass_img1 + alpha_high * high_pass_img2</pre></div>
-          <div class="note"><strong>Cutoff choice:</strong> a larger σ widens the Gaussian, pushing the cutoff lower — more of image 1 is treated as "low frequency" and more of image 2 as "high frequency". The α weights trade the two readings against each other; boosting <code>alpha_high</code> makes the close-up reading stronger. (Test 3 below used σ₁=σ₂=5, α_low=0.8, α_high=1.5.)</div>
+          <div class="note"><strong>Cutoff choice:</strong> a larger σ widens the Gaussian, pushing the cutoff lower — more of image 1 is treated as "low frequency" and more of image 2 as "high frequency". The α weights trade the two readings against each other; boosting <code>alpha_high</code> makes the close-up reading stronger. All three tests were built with σ₁=σ₂=5, α_low=0.8, α_high=1.5.</div>
         </div>
 
         <div class="subsection">
           <h3>Test 1: Derek + Nutmeg — the full process</h3>
-          <p>The sample pair from the paper. Image 1 (Derek) supplies the low frequencies, image 2 (Nutmeg the cat) the high frequencies.</p>
+          <p>The sample pair from the paper. Image 1 (Derek) supplies the low frequencies, image 2 (Nutmeg the cat) the high frequencies. Built with σ₁=σ₂=5, α_low=0.8, α_high=1.5.</p>
           <div class="figure-grid two">
             <article class="figure">
               <a href="code/results_part2/test1_orig_DerekPicture.jpg" target="_blank" rel="noopener noreferrer">
@@ -359,7 +359,22 @@ hybrid = alpha_low * low_pass_img1 + alpha_high * high_pass_img2</pre></div>
         </div>
 
         <div class="subsection">
+          <h3>Parameter sweep: cutoff and weights</h3>
+          <p>Re-ran test 1 with different σ and α to see how the hybrid changes:</p>
+          <div class="figure-grid">
+            <article class="figure">
+              <a href="code/results_part2/part2_2_sweep_test1.png" target="_blank" rel="noopener noreferrer">
+                <div class="badge">σ / α sweep</div>
+                <img src="code/results_part2/part2_2_sweep_test1.png" alt="Test 1 parameter sweep" loading="lazy" />
+                <div class="caption"><p class="name">part2_2_sweep_test1.png</p><p>Top row varies the cutoff with fixed weights: σ=2 keeps the cutoff high, so more of Derek survives in the low-pass and he dominates; σ=8 pushes the cutoff low, so the blur removes Derek almost entirely and Nutmeg takes over. Bottom row varies the weights at fixed σ=5: the original (α_low=0.8, α_high=1.5) balances both readings, while boosting α_low to 1.5 makes Derek dominate. σ=5 is a good middle ground — both readings stay legible.</p></div>
+              </a>
+            </article>
+          </div>
+        </div>
+
+        <div class="subsection">
           <h3>Test 2: my cat + tiger</h3>
+          <p>Same parameters as test 1 (σ₁=σ₂=5, α_low=0.8, α_high=1.5).</p>
           <div class="figure-grid two">
             <article class="figure">
               <a href="code/results_part2/test2_orig_mycat.jpg" target="_blank" rel="noopener noreferrer">
