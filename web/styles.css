@@ -371,9 +371,9 @@ p code {
   margin-right: 0;
 }
 
-/* slim: the pair sits in the central ~third of the view (test 2/3 originals) */
+/* slim: the pair sits centered at about half the view width (test originals) */
 .figure-grid.two.slim {
-  max-width: 360px;
+  max-width: 540px;
   gap: 18px;
 }
 
