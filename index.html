@@ -6,7 +6,10 @@
   <title>CS180 Project 2 · Part 1 Results</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <link rel="stylesheet" href="web/styles.css" />
 </head>
 <body>
@@ -54,13 +57,13 @@
         <article class="info-card">
           <span class="label">Key result</span>
           <h3>DoG beats raw differences</h3>
-          <p>The custom convolution matches SciPy to 7.6e-05. Smoothing with a 5×5 Gaussian (σ=1) before differentiating — or equivalently a single DoG convolution — gives visibly cleaner edges than raw finite differences.</p>
+          <p>The custom convolution matches SciPy to \(7.6 \times 10^{-5}\). Smoothing with a 5×5 Gaussian (\(\sigma=1\)) before differentiating — or equivalently a single DoG convolution — gives visibly cleaner edges than raw finite differences.</p>
         </article>
 
         <article class="info-card">
           <span class="label">Part 2.1</span>
           <h3>Sharpening with unsharp masking</h3>
-          <p>A Gaussian blur keeps only low frequencies; subtracting it from the original isolates the high frequencies. Adding them back amplified (α=2) sharpens the image — folded into a single unsharp-mask convolution.</p>
+          <p>A Gaussian blur keeps only low frequencies; subtracting it from the original isolates the high frequencies. Adding them back amplified (\(\alpha=2\)) sharpens the image — folded into a single unsharp-mask convolution.</p>
         </article>
 
         <article class="info-card">
@@ -110,7 +113,7 @@ scipy : [[ 2.  2. -2.]  [ 5.  2. -5.]  [ 8.  2. -8.]]   <span class="cm"># ident
             <tr><td>Custom 2-loop (NumPy)</td><td class="num">0.320 s</td></tr>
             <tr><td><code>scipy.signal.convolve2d</code></td><td class="num">0.0149 s</td></tr>
           </table>
-          <p>The hand-written version is about <strong>21× slower</strong> than SciPy (Python loop overhead per pixel vs. optimized C), but the max absolute difference is only <strong>7.6e-05</strong> (float32 rounding), so it is numerically correct. Boundaries are handled with <strong>zero padding</strong>; the SciPy reference is called with <code>mode='same', boundary='fill', fillvalue=0</code> so both sides see exactly the same boundary condition.</p>
+          <p>The hand-written version is about <strong>21× slower</strong> than SciPy (Python loop overhead per pixel vs. optimized C), but the max absolute difference is only <strong>\(7.6 \times 10^{-5}\)</strong> (float32 rounding), so it is numerically correct. Boundaries are handled with <strong>zero padding</strong>; the SciPy reference is called with <code>mode='same', boundary='fill', fillvalue=0</code> so both sides see exactly the same boundary condition.</p>
         </div>
 
         <div class="subsection">
@@ -128,7 +131,7 @@ scipy : [[ 2.  2. -2.]  [ 5.  2. -5.]  [ 8.  2. -8.]]   <span class="cm"># ident
               <a href="code/results_part1/part1_1_dxdy_mycat.png" target="_blank" rel="noopener noreferrer">
                 <div class="badge">Dx / Dy</div>
                 <img src="code/results_part1/part1_1_dxdy_mycat.png" alt="Dx and Dy filtered cat" loading="lazy" />
-                <div class="caption"><p class="name">part1_1_dxdy_mycat.png</p><p>Finite difference responses with the custom convolution. Dx = [[1, 0, −1]] responds to intensity changes along x, so vertical edges light up; Dy = [[1],[0],[−1]] responds to changes along y, so horizontal edges light up.</p></div>
+                <div class="caption"><p class="name">part1_1_dxdy_mycat.png</p><p>Finite difference responses with the custom convolution. \(D_x = [[1, 0, -1]]\) responds to intensity changes along x, so vertical edges light up; \(D_y = [[1],[0],[-1]]\) responds to changes along y, so horizontal edges light up.</p></div>
               </a>
             </article>
           </div>
@@ -150,7 +153,7 @@ scipy : [[ 2.  2. -2.]  [ 5.  2. -5.]  [ 8.  2. -8.]]   <span class="cm"># ident
               <a href="code/results_part1/part1_2_finitediff_t10.png" target="_blank" rel="noopener noreferrer">
                 <div class="badge">threshold 10</div>
                 <img src="code/results_part1/part1_2_finitediff_t10.png" alt="Finite difference edges threshold 10" loading="lazy" />
-                <div class="caption"><p class="name">part1_2_finitediff_t10.png</p><p>Partial derivatives ∂x / ∂y, the gradient magnitude √(dx² + dy²), and the binarized edge image at threshold 10. Keeping pixels with magnitude above 10 finds all real edges but also lets speckle noise through in the sky and grass — the classic "find all edges" vs. "remove all noise" tradeoff.</p></div>
+                <div class="caption"><p class="name">part1_2_finitediff_t10.png</p><p>Partial derivatives \(\partial x\) / \(\partial y\), the gradient magnitude \(\sqrt{dx^2 + dy^2}\), and the binarized edge image at threshold 10. Keeping pixels with magnitude above 10 finds all real edges but also lets speckle noise through in the sky and grass — the classic "find all edges" vs. "remove all noise" tradeoff.</p></div>
               </a>
             </article>
             <article class="figure">
@@ -169,16 +172,16 @@ scipy : [[ 2.  2. -2.]  [ 5.  2. -5.]  [ 8.  2. -8.]]   <span class="cm"># ident
           <span class="section-tag">Part 1.3</span>
           <h2>Derivative of Gaussian (DoG) Filter</h2>
         </div>
-        <p class="part-intro">Raw finite differences are noisy, so the image is first smoothed with a Gaussian built from <code>cv2.getGaussianKernel(ksize=5, sigma=1)</code> (1D kernel outer-producted with its transpose into a 5×5 filter), then differentiated. Equivalently, the two steps fold into <strong>one</strong> convolution with a Derivative of Gaussian filter: <code>DoG_x = Gaussian ∗ Dx</code>, <code>DoG_y = Gaussian ∗ Dy</code>. Both routes were run and verified to give the same result.</p>
+        <p class="part-intro">Raw finite differences are noisy, so the image is first smoothed with a Gaussian built from <code>cv2.getGaussianKernel(ksize=5, sigma=1)</code> (1D kernel outer-producted with its transpose into a 5×5 filter), then differentiated. Equivalently, the two steps fold into <strong>one</strong> convolution with a Derivative of Gaussian filter: \(\mathrm{DoG}_x = G * D_x\), \(\mathrm{DoG}_y = G * D_y\). Both routes were run and verified to give the same result.</p>
 
         <div class="subsection">
           <h3>DoG filters</h3>
           <div class="figure-grid">
-            <article class="figure">
+            <article class="figure side">
               <a href="code/results_part1/part1_3_dog_filters.png" target="_blank" rel="noopener noreferrer">
                 <div class="badge">DoG filters</div>
                 <img src="code/results_part1/part1_3_dog_filters.png" alt="DoG x and DoG y filters" loading="lazy" />
-                <div class="caption"><p class="name">part1_3_dog_filters.png</p><p>DoG_x (left) and DoG_y (right): the 5×5 Gaussian — built with <code>cv2.getGaussianKernel(ksize=5, sigma=1)</code>, outer-producted with its transpose — convolved with Dx / Dy. Each filter smooths and differentiates in a single convolution.</p></div>
+                <div class="caption"><p class="name">part1_3_dog_filters.png</p><p>\(\mathrm{DoG}_x\) (left) and \(\mathrm{DoG}_y\) (right): the 5×5 Gaussian — built with <code>cv2.getGaussianKernel(ksize=5, sigma=1)</code>, outer-producted with its transpose — convolved with \(D_x\) / \(D_y\). Each filter smooths and differentiates in a single convolution.</p></div>
               </a>
             </article>
           </div>
@@ -186,7 +189,7 @@ scipy : [[ 2.  2. -2.]  [ 5.  2. -5.]  [ 8.  2. -8.]]   <span class="cm"># ident
 
         <div class="subsection">
           <h3>Smooth-then-differentiate vs. single DoG convolution</h3>
-          <p>Blurring first and then applying Dx/Dy already cleans up the speckle dramatically compared to Part 1.2. Folding both steps into one DoG convolution produces the same edge maps — verified visually below.</p>
+          <p>Blurring first and then applying \(D_x\)/\(D_y\) already cleans up the speckle dramatically compared to Part 1.2. Folding both steps into one DoG convolution produces the same edge maps — verified visually below.</p>
           <div class="figure-grid two">
             <article class="figure">
               <a href="code/results_part1/part1_3_gaussian_t10.png" target="_blank" rel="noopener noreferrer">
@@ -225,7 +228,7 @@ scipy : [[ 2.  2. -2.]  [ 5.  2. -5.]  [ 8.  2. -8.]]   <span class="cm"># ident
           <span class="section-tag">Part 2.1</span>
           <h2>Image "Sharpening"</h2>
         </div>
-        <p class="part-intro">A Gaussian filter is a low-pass filter: it keeps the low frequencies and removes the high ones. So <code>original − blurred</code> isolates the <strong>high frequencies</strong> (edges and fine detail). Adding them back amplified gives unsharp masking: <code>sharpened = blurred + α · (original − blurred)</code>. The whole thing folds into one convolution with the <strong>unsharp mask filter</strong> <code>(1+α)·δ − α·G</code>, where δ is a discrete impulse. Here α = 2.</p>
+        <p class="part-intro">A Gaussian filter is a low-pass filter: it keeps the low frequencies and removes the high ones. So \(\mathrm{original} - \mathrm{blurred}\) isolates the <strong>high frequencies</strong> (edges and fine detail). Adding them back amplified gives unsharp masking: \(\mathrm{sharpened} = \mathrm{blurred} + \alpha \cdot (\mathrm{original} - \mathrm{blurred})\). The whole thing folds into one convolution with the <strong>unsharp mask filter</strong> \((1+\alpha)\cdot\delta - \alpha\cdot G\), where \(\delta\) is a discrete impulse. Here \(\alpha = 2\).</p>
 
         <div class="subsection">
           <h3>Implementation</h3>
@@ -241,7 +244,7 @@ sharpened = blurred + alpha * high_freq
 
         <div class="subsection">
           <h3>Taj Mahal</h3>
-          <div class="figure-grid two">
+          <div class="figure-grid">
             <article class="figure">
               <a href="code/results_part2/part2_1_sharpen_taj.png" target="_blank" rel="noopener noreferrer">
                 <div class="badge">taj · α=2</div>
@@ -249,11 +252,11 @@ sharpened = blurred + alpha * high_freq
                 <div class="caption"><p class="name">part2_1_sharpen_taj.png</p><p>Original, blurred (5×5 Gaussian), high-frequency detail, and sharpened Taj Mahal. The high-frequency image holds the dome edges and fine carvings; adding them back ×2 makes the details crisper without changing the overall tones.</p></div>
               </a>
             </article>
-            <article class="figure">
+            <article class="figure side">
               <a href="code/results_part2/part2_1_unsharpmask_taj.png" target="_blank" rel="noopener noreferrer">
                 <div class="badge">single conv</div>
                 <img src="code/results_part2/part2_1_unsharpmask_taj.png" alt="Original vs single unsharp mask convolution" loading="lazy" />
-                <div class="caption"><p class="name">part2_1_unsharpmask_taj.png</p><p>Original vs. the single unsharp-mask convolution <code>(1+α)·δ − α·G</code>. One pass produces the same sharpened result as the two-step pipeline.</p></div>
+                <div class="caption"><p class="name">part2_1_unsharpmask_taj.png</p><p>Original vs. the single unsharp-mask convolution \((1+\alpha)\cdot\delta - \alpha\cdot G\). One pass produces the same sharpened result as the two-step pipeline.</p></div>
               </a>
             </article>
           </div>
@@ -286,27 +289,33 @@ sharpened = blurred + alpha * high_freq
 low_pass_img1  = <span class="fn">convolve2d</span>(img1_aligned, gaussian_low)
 high_pass_img2 = img2_aligned - <span class="fn">convolve2d</span>(img2_aligned, gaussian_high)
 hybrid = alpha_low * low_pass_img1 + alpha_high * high_pass_img2</pre></div>
-          <div class="note"><strong>Cutoff choice:</strong> a larger σ widens the Gaussian, pushing the cutoff lower — more of image 1 is treated as "low frequency" and more of image 2 as "high frequency". The α weights trade the two readings against each other; boosting <code>alpha_high</code> makes the close-up reading stronger. All three tests were built with σ₁=σ₂=5, α_low=0.8, α_high=1.5.</div>
+          <div class="note"><strong>Cutoff choice:</strong> a larger \(\sigma\) widens the Gaussian, pushing the cutoff lower — more of image 1 is treated as "low frequency" and more of image 2 as "high frequency". The \(\alpha\) weights trade the two readings against each other; boosting \(\alpha_{high}\) makes the close-up reading stronger. All three tests were built with \(\sigma_1=\sigma_2=5\), \(\alpha_{low}=0.8\), \(\alpha_{high}=1.5\).</div>
         </div>
 
         <div class="subsection">
           <h3>Test 1: Derek + Nutmeg — the full process</h3>
-          <p>The sample pair from the paper. Image 1 (Derek) supplies the low frequencies, image 2 (Nutmeg the cat) the high frequencies. Built with σ₁=σ₂=5, α_low=0.8, α_high=1.5.</p>
-          <div class="figure-grid two">
-            <article class="figure">
+          <p>The sample pair from the paper. Image 1 (Derek) supplies the low frequencies, image 2 (Nutmeg the cat) the high frequencies. Built with \(\sigma_1=\sigma_2=5\), \(\alpha_{low}=0.8\), \(\alpha_{high}=1.5\).</p>
+          <div class="figure-grid">
+            <article class="figure side">
               <a href="code/results_part2/test1_orig_DerekPicture.jpg" target="_blank" rel="noopener noreferrer">
                 <div class="badge">original 1</div>
                 <img src="code/results_part2/test1_orig_DerekPicture.jpg" alt="Original Derek picture" loading="lazy" />
                 <div class="caption"><p class="name">test1_orig_DerekPicture.jpg</p><p>Input image 1 (Derek) — will contribute the low frequencies.</p></div>
               </a>
             </article>
-            <article class="figure">
+            <article class="figure side">
               <a href="code/results_part2/test1_orig_nutmeg.jpg" target="_blank" rel="noopener noreferrer">
                 <div class="badge">original 2</div>
                 <img src="code/results_part2/test1_orig_nutmeg.jpg" alt="Original Nutmeg the cat" loading="lazy" />
                 <div class="caption"><p class="name">test1_orig_nutmeg.jpg</p><p>Input image 2 (Nutmeg) — will contribute the high frequencies.</p></div>
               </a>
             </article>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3>Alignment</h3>
+          <div class="figure-grid two">
             <article class="figure">
               <a href="code/results_part2/test1_aligned_low.png" target="_blank" rel="noopener noreferrer">
                 <div class="badge">aligned 1</div>
@@ -345,7 +354,7 @@ hybrid = alpha_low * low_pass_img1 + alpha_high * high_pass_img2</pre></div>
               <a href="code/results_part2/part2_2_fft_test1.png" target="_blank" rel="noopener noreferrer">
                 <div class="badge">FFT spectra</div>
                 <img src="code/results_part2/part2_2_fft_test1.png" alt="Log-magnitude FFT spectra test 1" loading="lazy" />
-                <div class="caption"><p class="name">part2_2_fft_test1.png</p><p>Log-magnitude spectra <code>log|FFT|</code> (DC at center). The blurred image's energy is concentrated at the center (low frequencies); the high-passed image's energy spreads outward — exactly the two bands the hybrid combines.</p></div>
+                <div class="caption"><p class="name">part2_2_fft_test1.png</p><p>Log-magnitude spectra \(\log|FFT|\) (DC at center). The blurred image's energy is concentrated at the center (low frequencies); the high-passed image's energy spreads outward — exactly the two bands the hybrid combines.</p></div>
               </a>
             </article>
             <article class="figure">
@@ -360,13 +369,13 @@ hybrid = alpha_low * low_pass_img1 + alpha_high * high_pass_img2</pre></div>
 
         <div class="subsection">
           <h3>Parameter sweep: cutoff and weights</h3>
-          <p>Re-ran test 1 with different σ and α to see how the hybrid changes:</p>
+          <p>Re-ran test 1 with different \(\sigma\) and \(\alpha\) to see how the hybrid changes:</p>
           <div class="figure-grid">
-            <article class="figure">
+            <article class="figure wide">
               <a href="code/results_part2/part2_2_sweep_test1.png" target="_blank" rel="noopener noreferrer">
                 <div class="badge">σ / α sweep</div>
                 <img src="code/results_part2/part2_2_sweep_test1.png" alt="Test 1 parameter sweep" loading="lazy" />
-                <div class="caption"><p class="name">part2_2_sweep_test1.png</p><p>Top row varies the cutoff with fixed weights: σ=2 keeps the cutoff high, so more of Derek survives in the low-pass and he dominates; σ=8 pushes the cutoff low, so the blur removes Derek almost entirely and Nutmeg takes over. Bottom row varies the weights at fixed σ=5: the original (α_low=0.8, α_high=1.5) balances both readings, while boosting α_low to 1.5 makes Derek dominate. σ=5 is a good middle ground — both readings stay legible.</p></div>
+                <div class="caption"><p class="name">part2_2_sweep_test1.png</p><p>Top row varies the cutoff with fixed weights: \(\sigma=2\) keeps the cutoff high, so more of Derek survives in the low-pass and he dominates; \(\sigma=8\) pushes the cutoff low, so the blur removes Derek almost entirely and Nutmeg takes over. Bottom row varies the weights at fixed \(\sigma=5\): the original (\(\alpha_{low}=0.8\), \(\alpha_{high}=1.5\)) balances both readings, while boosting \(\alpha_{low}\) to 1.5 makes Derek dominate. \(\sigma=5\) is a good middle ground — both readings stay legible.</p></div>
               </a>
             </article>
           </div>
@@ -374,22 +383,24 @@ hybrid = alpha_low * low_pass_img1 + alpha_high * high_pass_img2</pre></div>
 
         <div class="subsection">
           <h3>Test 2: my cat + tiger</h3>
-          <p>Same parameters as test 1 (σ₁=σ₂=5, α_low=0.8, α_high=1.5).</p>
-          <div class="figure-grid two">
-            <article class="figure">
+          <p>Same parameters as test 1 (\(\sigma_1=\sigma_2=5\), \(\alpha_{low}=0.8\), \(\alpha_{high}=1.5\)).</p>
+          <div class="figure-grid">
+            <article class="figure side">
               <a href="code/results_part2/test2_orig_mycat.jpg" target="_blank" rel="noopener noreferrer">
                 <div class="badge">original 1</div>
                 <img src="code/results_part2/test2_orig_mycat.jpg" alt="Original cat photo" loading="lazy" />
                 <div class="caption"><p class="name">test2_orig_mycat.jpg</p><p>Input image 1 (my cat) — low frequencies.</p></div>
               </a>
             </article>
-            <article class="figure">
+            <article class="figure side">
               <a href="code/results_part2/test2_orig_tiger.jpg" target="_blank" rel="noopener noreferrer">
                 <div class="badge">original 2</div>
                 <img src="code/results_part2/test2_orig_tiger.jpg" alt="Original tiger photo" loading="lazy" />
                 <div class="caption"><p class="name">test2_orig_tiger.jpg</p><p>Input image 2 (tiger) — high frequencies.</p></div>
               </a>
             </article>
+          </div>
+          <div class="figure-grid two">
             <article class="figure">
               <a href="code/results_part2/test2_merged.png" target="_blank" rel="noopener noreferrer">
                 <div class="badge">hybrid</div>
@@ -409,27 +420,29 @@ hybrid = alpha_low * low_pass_img1 + alpha_high * high_pass_img2</pre></div>
 
         <div class="subsection">
           <h3>Test 3: tiger + xiaomi</h3>
-          <p>Built with σ₁=σ₂=5, α_low=0.8, α_high=1.5 — the high-frequency image gets a stronger weight so the close-up reading stays legible.</p>
-          <div class="figure-grid two">
-            <article class="figure">
+          <p>Built with \(\sigma_1=\sigma_2=5\), \(\alpha_{low}=0.8\), \(\alpha_{high}=1.5\) — the high-frequency image gets a stronger weight so the close-up reading stays legible.</p>
+          <div class="figure-grid">
+            <article class="figure side">
               <a href="code/results_part2/test3_orig_tiger.jpg" target="_blank" rel="noopener noreferrer">
                 <div class="badge">original 1</div>
                 <img src="code/results_part2/test3_orig_tiger.jpg" alt="Original tiger photo" loading="lazy" />
                 <div class="caption"><p class="name">test3_orig_tiger.jpg</p><p>Input image 1 (tiger) — low frequencies.</p></div>
               </a>
             </article>
-            <article class="figure">
+            <article class="figure side">
               <a href="code/results_part2/test3_orig_xiaomi.jpg" target="_blank" rel="noopener noreferrer">
                 <div class="badge">original 2</div>
                 <img src="code/results_part2/test3_orig_xiaomi.jpg" alt="Original xiaomi photo" loading="lazy" />
                 <div class="caption"><p class="name">test3_orig_xiaomi.jpg</p><p>Input image 2 (xiaomi) — high frequencies.</p></div>
               </a>
             </article>
+          </div>
+          <div class="figure-grid two">
             <article class="figure">
               <a href="code/results_part2/test3_merged.png" target="_blank" rel="noopener noreferrer">
                 <div class="badge">hybrid</div>
                 <img src="code/results_part2/test3_merged.png" alt="Hybrid tiger plus xiaomi" loading="lazy" />
-                <div class="caption"><p class="name">test3_merged.png</p><p>The hybrid with boosted high frequencies (α_high=1.5): xiaomi's details dominate up close, the tiger emerges from afar.</p></div>
+                <div class="caption"><p class="name">test3_merged.png</p><p>The hybrid with boosted high frequencies (\(\alpha_{high}=1.5\)): xiaomi's details dominate up close, the tiger emerges from afar.</p></div>
               </a>
             </article>
             <article class="figure">
@@ -450,5 +463,15 @@ hybrid = alpha_low * low_pass_img1 + alpha_high * high_pass_img2</pre></div>
       <p class="signature">ZIHAN WANG · ucb123090601@berkeley.edu</p>
     </footer>
   </div>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [{ left: "\\(", right: "\\)", display: false }],
+          throwOnError: false
+        });
+      }
+    });
+  </script>
 </body>
 </html>

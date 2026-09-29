@@ -16,7 +16,7 @@
 
 body {
   margin: 0;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "Inter", -apple-system, "Segoe UI", sans-serif;
   color: var(--text);
   background:
     radial-gradient(circle at top left, rgba(61, 126, 255, 0.12), transparent 28%),
@@ -187,8 +187,8 @@ h1 {
 }
 
 .section-card {
-  margin-top: 18px;
-  padding: 20px 18px 18px;
+  margin-top: 22px;
+  padding: clamp(26px, 4vw, 44px) clamp(22px, 4vw, 44px) clamp(24px, 3.5vw, 36px);
 }
 
 .section-header {
@@ -230,7 +230,7 @@ h1 {
 .note code,
 li code,
 p code {
-  font-family: "DM Mono", monospace;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.86em;
   background: rgba(61, 126, 255, 0.1);
   color: #2456c4;
@@ -285,7 +285,7 @@ p code {
   border-radius: 16px;
   padding: 18px 20px;
   overflow-x: auto;
-  font-family: "DM Mono", monospace;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.82rem;
   line-height: 1.55;
   margin: 14px 0;
@@ -301,12 +301,20 @@ p code {
 
 .figure-grid {
   display: grid;
-  gap: 14px;
-  margin-top: 12px;
+  gap: 34px;
+  margin-top: 20px;
+  justify-items: center;
 }
 
+/* two genuinely comparable images share a row; the grid itself stays
+   inset from the section edges so nothing touches the page sides */
 .figure-grid.two {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px;
+  max-width: 980px;
+  margin-left: auto;
+  margin-right: auto;
+  justify-items: stretch;
 }
 
 .figure {
@@ -316,6 +324,38 @@ p code {
   background: #fff;
   box-shadow: 0 8px 14px rgba(17, 28, 44, 0.04);
   transition: transform 0.22s ease, box-shadow 0.22s ease;
+  width: 100%;
+  max-width: 760px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* a wide single figure (sweeps, 2x2 composites) gets more room, still inset */
+.figure.wide {
+  max-width: 900px;
+}
+
+.figure-grid.two .figure {
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* side-by-side: image left, explanation right — for portraits and
+   single images whose caption deserves room to breathe */
+.figure.side a {
+  display: flex;
+  align-items: center;
+}
+
+.figure.side img {
+  width: 52%;
+  flex: 0 0 52%;
+  background: #f2f5f9;
+}
+
+.figure.side .caption {
+  padding: 26px 28px;
 }
 
 .figure:hover {
@@ -341,7 +381,7 @@ p code {
 
 .figure .caption .name {
   margin: 0 0 4px;
-  font-family: "DM Mono", monospace;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.78rem;
   font-weight: 500;
   color: var(--text);
@@ -362,7 +402,7 @@ p code {
   border-radius: 999px;
   background: rgba(61, 126, 255, 0.92);
   color: #fff;
-  font-family: "DM Mono", monospace;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.68rem;
   letter-spacing: 0.03em;
 }
@@ -388,7 +428,7 @@ table.spec th {
 }
 
 table.spec td.num {
-  font-family: "DM Mono", monospace;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
 }
 
 footer {
@@ -403,7 +443,7 @@ footer p {
 }
 
 .signature {
-  font-family: "DM Mono", monospace;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.75rem;
   letter-spacing: 0.04em;
   color: var(--muted);
@@ -440,6 +480,20 @@ footer p {
 
   .figure-grid.two {
     grid-template-columns: 1fr;
+    max-width: 760px;
+  }
+
+  .figure.side a {
+    flex-direction: column;
+  }
+
+  .figure.side img {
+    width: 100%;
+    flex: none;
+  }
+
+  .figure.side .caption {
+    padding: 16px 18px 18px;
   }
 
   .codeblock {
