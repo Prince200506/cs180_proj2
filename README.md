@@ -1,1 +1,0 @@
-This is [CS180 Project2](https://cal-cs180.github.io/fa26/hw/proj2/index.html) at UCB.
